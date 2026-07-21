@@ -62,6 +62,31 @@ async function handleRentalCompleted(session: any, env: StripeEnv) {
     .eq("environment", env);
 }
 
+async function handleCheckoutExpired(session: any, env: StripeEnv) {
+  const purpose = session.metadata?.purpose as string | undefined;
+  const supabase = getSupabase();
+
+  if (purpose === "noodklus_boost_7d") {
+    await supabase
+      .from("boost_payments")
+      .update({ status: "expired", updated_at: new Date().toISOString() })
+      .eq("stripe_session_id", session.id)
+      .eq("environment", env)
+      .eq("status", "pending");
+  } else if (purpose === "rental_escrow") {
+    await supabase
+      .from("rental_bookings")
+      .update({
+        status: "cancelled",
+        cancelled_at: new Date().toISOString(),
+        cancel_reason: "checkout_expired",
+      })
+      .eq("stripe_session_id", session.id)
+      .eq("environment", env)
+      .eq("status", "pending_payment");
+  }
+}
+
 async function handleIdealVerify(session: any, env: StripeEnv) {
   const userId = session.metadata?.userId as string | undefined;
   const purpose = session.metadata?.purpose as string | undefined;
@@ -92,12 +117,30 @@ async function handleIdealVerify(session: any, env: StripeEnv) {
 
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
+  const supabase = getSupabase();
+
+  // Stripe redelivers events (retries on timeout/non-2xx); dedup on event id
+  // so a replay can't re-extend a boost or resurrect a cancelled booking.
+  const { error: dedupError } = await supabase
+    .from("processed_stripe_events")
+    .insert({ id: event.id, environment: env, event_type: event.type });
+  if (dedupError) {
+    if (dedupError.code === "23505") {
+      console.log("Duplicate Stripe event, skipping:", event.id);
+      return;
+    }
+    throw dedupError;
+  }
+
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
       await handleBoostCompleted(event.data.object, env);
       await handleRentalCompleted(event.data.object, env);
       await handleIdealVerify(event.data.object, env);
+      break;
+    case "checkout.session.expired":
+      await handleCheckoutExpired(event.data.object, env);
       break;
     default:
       console.log("Unhandled event:", event.type);

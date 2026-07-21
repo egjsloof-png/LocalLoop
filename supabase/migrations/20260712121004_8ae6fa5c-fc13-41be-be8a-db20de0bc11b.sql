@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Public read listing-images" ON storage.objects;

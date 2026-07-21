@@ -11,6 +11,7 @@ type Props = {
 
 export function BoostCheckoutModal({ listingId, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const fetchClientSecret = useCallback(async (): Promise<string> => {
     const returnUrl = `${window.location.origin}/advertentie/${listingId}?boost=success`;
@@ -27,6 +28,11 @@ export function BoostCheckoutModal({ listingId, onClose }: Props) {
       throw e;
     }
   }, [listingId]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
 
   return (
     <div
@@ -69,11 +75,19 @@ export function BoostCheckoutModal({ listingId, onClose }: Props) {
 
         {error ? (
           <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            {error}
+            <p>De betaling is niet gelukt: {error}</p>
+            <p className="mt-1">Wil je het nog een keer proberen?</p>
+            <button
+              onClick={retry}
+              className="mt-3 rounded-full bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
+            >
+              Probeer opnieuw
+            </button>
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-border">
             <EmbeddedCheckoutProvider
+              key={attempt}
               stripe={getStripe()}
               options={{ fetchClientSecret }}
             >

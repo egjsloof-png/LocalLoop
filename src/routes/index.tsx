@@ -554,6 +554,7 @@ function Footer() {
         <div className="flex gap-6">
           <a href="#" className="hover:text-foreground">Privacy</a>
           <Link to="/voorwaarden" className="hover:text-foreground">Voorwaarden</Link>
+          <Link to="/adverteren" className="hover:text-foreground">Adverteren</Link>
           <a href="mailto:hoi@localloop.nl" className="hover:text-foreground">
 
             hoi@localloop.nl

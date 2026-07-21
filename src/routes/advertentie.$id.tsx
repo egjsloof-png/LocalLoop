@@ -8,6 +8,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { BoostCheckoutModal } from "@/components/boost-checkout";
 import { RentalBookingModal } from "@/components/rental-booking";
 import { UrgentBadge } from "@/components/urgent-badge";
+import { ReportButton, ReportDialog } from "@/components/report-dialog";
 
 import {
   IconLoop,
@@ -97,6 +98,7 @@ function DetailPage() {
   const [activeImg, setActiveImg] = useState(0);
   const [boostOpen, setBoostOpen] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const { user } = useSession();
   const isOwner = user?.id != null && detail.owner?.id === user.id;
@@ -282,6 +284,12 @@ function DetailPage() {
             </div>
 
             <OwnerCard owner={detail.owner} />
+
+            {!isOwner && user ? (
+              <div className="flex justify-end">
+                <ReportButton onClick={() => setReportOpen(true)} />
+              </div>
+            ) : null}
           </aside>
         </div>
 
@@ -324,6 +332,14 @@ function DetailPage() {
           title={detail.title}
           pricePerDayCents={detail.price_cents}
           onClose={() => setBookOpen(false)}
+        />
+      ) : null}
+      {reportOpen ? (
+        <ReportDialog
+          targetType="listing"
+          listingId={detail.id}
+          targetLabel={`Advertentie: ${detail.title}`}
+          onClose={() => setReportOpen(false)}
         />
       ) : null}
     </div>

@@ -8,12 +8,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 
 type NavItem = { to?: string; href?: string; label: string };
 
 const DEFAULT_ITEMS: NavItem[] = [
   { to: "/buurt", label: "In de buurt" },
   { to: "/kaart", label: "Kaart" },
+  { to: "/adverteren", label: "Adverteren" },
   { to: "/voorwaarden", label: "Voorwaarden" },
 ];
 
@@ -34,6 +36,7 @@ export function MobileNav({
   showAuthShortcuts?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const isAdmin = useIsAdmin();
   const items = [...DEFAULT_ITEMS, ...extraItems];
 
   return (
@@ -96,6 +99,15 @@ export function MobileNav({
                   {item.label}
                 </Link>
               ))}
+              {isAdmin ? (
+                <Link
+                  to="/admin"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-4 py-3 text-base text-foreground transition hover:bg-accent"
+                >
+                  Admin
+                </Link>
+              ) : null}
             </>
           ) : null}
           <Link

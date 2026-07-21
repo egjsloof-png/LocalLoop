@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSession } from "@/hooks/use-session";
 import { useUnreadCount } from "@/hooks/use-unread-count";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { supabase } from "@/integrations/supabase/client";
 import { IconUser } from "@/components/icons";
 import { NotificationsBell } from "@/components/notifications-bell";
@@ -21,6 +22,7 @@ export function AuthNavButton() {
   const router = useRouter();
   const qc = useQueryClient();
   const unread = useUnreadCount();
+  const isAdmin = useIsAdmin();
 
 
   if (loading) {
@@ -114,6 +116,11 @@ export function AuthNavButton() {
             <MenuLink to="/plaatsen" onClick={() => setOpen(false)}>
               + Plaats advertentie
             </MenuLink>
+            {isAdmin ? (
+              <MenuLink to="/admin" onClick={() => setOpen(false)}>
+                Admin
+              </MenuLink>
+            ) : null}
 
             <div className="my-1 border-t border-border" />
             <button
@@ -137,7 +144,14 @@ function MenuLink({
   onClick,
   children,
 }: {
-  to: "/mijn" | "/plaatsen" | "/berichten" | "/favorieten" | "/profiel" | "/notificaties";
+  to:
+    | "/mijn"
+    | "/plaatsen"
+    | "/berichten"
+    | "/favorieten"
+    | "/profiel"
+    | "/notificaties"
+    | "/admin";
   onClick: () => void;
   children: React.ReactNode;
 }) {

@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_inquiries: {
+        Row: {
+          admin_note: string | null
+          company_name: string
+          contact_name: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          phone: string | null
+          status: Database["public"]["Enums"]["ad_inquiry_status"]
+          submitted_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          company_name: string
+          contact_name: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["ad_inquiry_status"]
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          company_name?: string
+          contact_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["ad_inquiry_status"]
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       boost_payments: {
         Row: {
           amount_cents: number
@@ -524,6 +566,56 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          details: string | null
+          id: string
+          listing_id: string | null
+          reason: string
+          reported_user_id: string | null
+          reporter_id: string
+          status: Database["public"]["Enums"]["report_status"]
+          target_type: Database["public"]["Enums"]["report_target_type"]
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          details?: string | null
+          id?: string
+          listing_id?: string | null
+          reason: string
+          reported_user_id?: string | null
+          reporter_id: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_type: Database["public"]["Enums"]["report_target_type"]
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          details?: string | null
+          id?: string
+          listing_id?: string | null
+          reason?: string
+          reported_user_id?: string | null
+          reporter_id?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_type?: Database["public"]["Enums"]["report_target_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           body: string | null
@@ -670,10 +762,13 @@ export type Database = {
       }
     }
     Enums: {
+      ad_inquiry_status: "nieuw" | "in_behandeling" | "afgerond" | "afgewezen"
       app_role: "admin" | "moderator" | "user"
       listing_status: "actief" | "gepauzeerd" | "vervuld" | "verwijderd"
       listing_type: "klus" | "verhuur"
       price_unit: "vast" | "per_uur" | "per_dag" | "per_week" | "bieden"
+      report_status: "open" | "in_behandeling" | "afgehandeld" | "afgewezen"
+      report_target_type: "listing" | "user"
       waitlist_role: "buur" | "klusser" | "bedrijf"
     }
     CompositeTypes: {
@@ -802,10 +897,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_inquiry_status: ["nieuw", "in_behandeling", "afgerond", "afgewezen"],
       app_role: ["admin", "moderator", "user"],
       listing_status: ["actief", "gepauzeerd", "vervuld", "verwijderd"],
       listing_type: ["klus", "verhuur"],
       price_unit: ["vast", "per_uur", "per_dag", "per_week", "bieden"],
+      report_status: ["open", "in_behandeling", "afgehandeld", "afgewezen"],
+      report_target_type: ["listing", "user"],
       waitlist_role: ["buur", "klusser", "bedrijf"],
     },
   },

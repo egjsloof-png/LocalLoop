@@ -339,6 +339,27 @@ export type Database = {
         }
         Relationships: []
       }
+      processed_stripe_events: {
+        Row: {
+          created_at: string
+          environment: string
+          event_type: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          environment: string
+          event_type: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          event_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

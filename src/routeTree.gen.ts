@@ -13,6 +13,7 @@ import { Route as VoorwaardenRouteImport } from './routes/voorwaarden'
 import { Route as KaartRouteImport } from './routes/kaart'
 import { Route as BuurtRouteImport } from './routes/buurt'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AdverterenRouteImport } from './routes/adverteren'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdvertentieIdRouteImport } from './routes/advertentie.$id'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedMijnBoekingenRouteImport } from './routes/_authen
 import { Route as AuthenticatedMijnRouteImport } from './routes/_authenticated/mijn'
 import { Route as AuthenticatedFavorietenRouteImport } from './routes/_authenticated/favorieten'
 import { Route as AuthenticatedBerichtenRouteImport } from './routes/_authenticated/berichten'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBerichtenIdRouteImport } from './routes/_authenticated/berichten.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as AuthenticatedBerichtenStartListingIdRouteImport } from './routes/_authenticated/berichten.start.$listingId'
@@ -46,6 +48,11 @@ const BuurtRoute = BuurtRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdverterenRoute = AdverterenRouteImport.update({
+  id: '/adverteren',
+  path: '/adverteren',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -99,6 +106,11 @@ const AuthenticatedBerichtenRoute = AuthenticatedBerichtenRouteImport.update({
   path: '/berichten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBerichtenIdRoute =
   AuthenticatedBerichtenIdRouteImport.update({
     id: '/$id',
@@ -126,10 +138,12 @@ const AuthenticatedAdvertentieIdBewerkenRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adverteren': typeof AdverterenRoute
   '/auth': typeof AuthRoute
   '/buurt': typeof BuurtRoute
   '/kaart': typeof KaartRoute
   '/voorwaarden': typeof VoorwaardenRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/berichten': typeof AuthenticatedBerichtenRouteWithChildren
   '/favorieten': typeof AuthenticatedFavorietenRoute
   '/mijn': typeof AuthenticatedMijnRoute
@@ -145,10 +159,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adverteren': typeof AdverterenRoute
   '/auth': typeof AuthRoute
   '/buurt': typeof BuurtRoute
   '/kaart': typeof KaartRoute
   '/voorwaarden': typeof VoorwaardenRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/berichten': typeof AuthenticatedBerichtenRouteWithChildren
   '/favorieten': typeof AuthenticatedFavorietenRoute
   '/mijn': typeof AuthenticatedMijnRoute
@@ -166,10 +182,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/adverteren': typeof AdverterenRoute
   '/auth': typeof AuthRoute
   '/buurt': typeof BuurtRoute
   '/kaart': typeof KaartRoute
   '/voorwaarden': typeof VoorwaardenRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/berichten': typeof AuthenticatedBerichtenRouteWithChildren
   '/_authenticated/favorieten': typeof AuthenticatedFavorietenRoute
   '/_authenticated/mijn': typeof AuthenticatedMijnRoute
@@ -187,10 +205,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/adverteren'
     | '/auth'
     | '/buurt'
     | '/kaart'
     | '/voorwaarden'
+    | '/admin'
     | '/berichten'
     | '/favorieten'
     | '/mijn'
@@ -206,10 +226,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/adverteren'
     | '/auth'
     | '/buurt'
     | '/kaart'
     | '/voorwaarden'
+    | '/admin'
     | '/berichten'
     | '/favorieten'
     | '/mijn'
@@ -226,10 +248,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/adverteren'
     | '/auth'
     | '/buurt'
     | '/kaart'
     | '/voorwaarden'
+    | '/_authenticated/admin'
     | '/_authenticated/berichten'
     | '/_authenticated/favorieten'
     | '/_authenticated/mijn'
@@ -247,6 +271,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdverterenRoute: typeof AdverterenRoute
   AuthRoute: typeof AuthRoute
   BuurtRoute: typeof BuurtRoute
   KaartRoute: typeof KaartRoute
@@ -283,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/adverteren': {
+      id: '/adverteren'
+      path: '/adverteren'
+      fullPath: '/adverteren'
+      preLoaderRoute: typeof AdverterenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -355,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBerichtenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/berichten/$id': {
       id: '/_authenticated/berichten/$id'
       path: '/$id'
@@ -404,6 +443,7 @@ const AuthenticatedBerichtenRouteWithChildren =
   )
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBerichtenRoute: typeof AuthenticatedBerichtenRouteWithChildren
   AuthenticatedFavorietenRoute: typeof AuthenticatedFavorietenRoute
   AuthenticatedMijnRoute: typeof AuthenticatedMijnRoute
@@ -415,6 +455,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBerichtenRoute: AuthenticatedBerichtenRouteWithChildren,
   AuthenticatedFavorietenRoute: AuthenticatedFavorietenRoute,
   AuthenticatedMijnRoute: AuthenticatedMijnRoute,
@@ -432,6 +473,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdverterenRoute: AdverterenRoute,
   AuthRoute: AuthRoute,
   BuurtRoute: BuurtRoute,
   KaartRoute: KaartRoute,
@@ -442,3 +484,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

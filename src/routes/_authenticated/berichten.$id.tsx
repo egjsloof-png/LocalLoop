@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AuthNavButton } from "@/components/auth-nav-button";
 import { IconLoop } from "@/components/icons";
 import { ReviewForm } from "@/components/reviews";
+import { ReportButton, ReportDialog } from "@/components/report-dialog";
 import { useSession } from "@/hooks/use-session";
 
 
@@ -42,6 +43,7 @@ function ThreadPage() {
   const [sending, setSending] = useState(false);
   const [peerTyping, setPeerTyping] = useState(false);
   const [peerOnline, setPeerOnline] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const presenceRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingSentRef = useRef(0);
@@ -207,6 +209,11 @@ function ThreadPage() {
       ? conv.seller
       : conv.buyer
     : null;
+  const otherId = conv
+    ? conv.buyer_id === user?.id
+      ? conv.seller_id
+      : conv.buyer_id
+    : null;
 
   function broadcastTyping() {
     if (!user?.id || !presenceRef.current) return;
@@ -306,6 +313,7 @@ function ThreadPage() {
               />
             </Link>
           ) : null}
+          {otherId ? <ReportButton onClick={() => setReportOpen(true)} /> : null}
         </div>
       </header>
 
@@ -412,6 +420,15 @@ function ThreadPage() {
           </button>
         </div>
       </form>
+
+      {reportOpen && otherId ? (
+        <ReportDialog
+          targetType="user"
+          reportedUserId={otherId}
+          targetLabel={`Gebruiker: ${other?.display_name ?? "Buur"}`}
+          onClose={() => setReportOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
